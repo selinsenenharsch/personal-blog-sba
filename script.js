@@ -57,3 +57,63 @@ function validateForm() {
 
   return isValid;
 }
+
+postForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (!validateForm()) return;
+
+  const trimmedTitle = titleInput.value.trim();
+  const trimmedContent = contentInput.value.trim();
+
+  if (editingPostId === null) {
+    const newPost = {
+      id: Date.now().toString(),
+      title: trimmedTitle,
+      content: trimmedContent,
+      timestamp: new Date().toLocaleString(),
+    };
+
+    posts.unshift(newPost); 
+  } else {
+    const postToUpdate = posts.find((post) => post.id === editingPostId);
+
+    if (postToUpdate) {
+      postToUpdate.title = trimmedTitle;
+      postToUpdate.content = trimmedContent;
+    }
+
+    editingPostId = null;
+    submitBtn.textContent = "Publish Post";
+  }
+
+  savePosts();
+  renderPosts();
+  postForm.reset();
+});
+
+postsContainer.addEventListener("click", (event) => {
+  const postId = event.target.dataset.id;
+  if (!postId) return;
+
+  if (event.target.classList.contains("delete-btn")) {
+    posts = posts.filter((post) => post.id !== postId);
+    savePosts();
+    renderPosts();
+    return;
+  }
+
+  if (event.target.classList.contains("edit-btn")) {
+    const postToEdit = posts.find((post) => post.id === postId);
+    if (!postToEdit) return;
+
+    titleInput.value = postToEdit.title;
+    contentInput.value = postToEdit.content;
+    editingPostId = postId;
+    submitBtn.textContent = "Update Post";
+    titleInput.focus();
+  }
+});
+
+loadPosts();
+renderPosts();
