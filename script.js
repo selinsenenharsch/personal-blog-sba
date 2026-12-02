@@ -21,16 +21,12 @@ function loadPosts() {
 }
 
 function renderPosts() {
-  // 1. Clear old DOM elements before re-rendering
   postsContainer.innerHTML = "";
 
-  // 2. Loop through every post in the posts array
   posts.forEach((post) => {
-    // 3. Create the wrapper card and add a class
     const article = document.createElement("article");
     article.classList.add("post-card");
 
-    // 4. Set inner structure using a template literal + data-id attributes
     article.innerHTML = `
       <h3>${post.title}</h3>
       <small>${post.timestamp}</small>
@@ -39,7 +35,25 @@ function renderPosts() {
       <button type="button" class="delete-btn" data-id="${post.id}">Delete</button>
     `;
 
-    // 5. Append the card into the container
     postsContainer.appendChild(article);
   });
+}
+
+function validateForm() {
+  let isValid = true;
+
+  titleError.textContent = "";
+  contentError.textContent = "";
+
+  if (titleInput.value.trim() === "") {
+    titleError.textContent = "Please enter a post title.";
+    isValid = false;
+  }
+
+  if (contentInput.value.trim() === "") {
+    contentError.textContent = "Please enter post content.";
+    isValid = false;
+  }
+
+  return isValid;
 }
